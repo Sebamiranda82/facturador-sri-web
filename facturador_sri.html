@@ -18,6 +18,7 @@
     <script src="ui_modal.js"></script>
     <script src="sesion_ui.js"></script>
     <script src="catalogo_cliente.js"></script>
+    <script src="productos_cliente.js"></script>
     <script src="lineas_factura_cliente.js"></script>
     <script src="comision_cliente.js"></script>
     <script src="concepto_cliente.js"></script>
@@ -146,7 +147,7 @@
         </button>
         <button onclick="mostrarPanel('catalogo')" id="btn-tab-catalogo"
             class="pestana">
-            📦 Catálogo
+            📦 Servicios/Producto
         </button>
         <button onclick="mostrarPanel('empresa')" id="btn-tab-empresa"
             class="pestana">
@@ -393,6 +394,7 @@
     </div>
 
     <div id="panel-catalogo" style="display:none;"></div>
+    <div id="catalogo-oculto" style="display:none;"></div>
 
     <div id="panel-empresa" style="display:none;">
         <div style="background:#1a1f2e;border:1px solid #2d3748;border-radius:16px;padding:20px;margin-bottom:12px">
@@ -1525,7 +1527,8 @@ function generarYDescargarXML() {
 // Sesión: EXIGIR_LOGIN pasa a true cuando el servidor ya exige token (Fase 3).
 const EXIGIR_LOGIN = true;
 Api.init(CFB_SERVER_URL);
-Catalogo.montarPanel(document.getElementById('panel-catalogo'));
+Catalogo.montarPanel(document.getElementById('catalogo-oculto'));   // sigue activo solo para la lectura de Excel y el IVA de la factura
+Productos.montarPanel(document.getElementById('panel-catalogo'));
 DatosEmpresa.montar(document.getElementById('empresa-datos'));
 LogoEmpresa.montar(document.getElementById('empresa-logo'));
 Comprobante.configurar({ emisor: () => EMISOR });
