@@ -4,12 +4,20 @@
    Para otra aplicación (ej. una página estática sin /version) se define ANTES de cargar este archivo:
      window.AutoActualizarConfig = { url:'version.txt', leer:function(r){ return r.text(); }, texto:'Hay una versión nueva del Facturador', abajo:'80px' };  (abajo = separación del borde inferior, para no tapar una barra)
    url = dónde mirar · leer(respuesta) = devuelve (o promete) el texto que identifica la versión · texto = lo que dice el aviso.
-   Sin configuración se comporta como siempre en CFB (/version → {v}). */
+   Sin configuración se comporta como siempre en CFB (/version → {v}).
+   Diagnóstico: abrir la página con ?diag=aviso al final de la dirección muestra, arriba, qué versión tiene la página, cuál ve el
+   servidor, a qué hora consultó por última vez y el error si lo hubo. */
 (function () {
   if (window.__autoActualizar) return;
   window.__autoActualizar = true;
   var actual = null, aviso = null;
   var cfg = window.AutoActualizarConfig || {};
+  var diag = /[?&]diag=aviso\b/.test(location.search), est = { base: '-', servidor: '-', hora: '-', error: '', consultas: 0 }, caja = null;
+  function pintarDiag() {
+    if (!diag || !document.body) return;
+    if (!caja) { caja = document.createElement('div'); caja.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483646;background:#111;color:#0f0;font:11px/1.4 monospace;padding:6px 10px;pointer-events:none'; document.body.appendChild(caja); }
+    caja.textContent = 'AVISO · versión de esta página: ' + est.base + ' · la que ve el servidor: ' + est.servidor + ' · última consulta: ' + est.hora + ' (#' + est.consultas + ')' + (est.error ? ' · ERROR: ' + est.error : '') + (est.base !== '-' && est.servidor !== '-' && est.base !== est.servidor ? ' · DIFERENTE → debe mostrar el aviso' : '');
+  }
 
   function base() { try { return (typeof _sriUrl !== 'undefined' && _sriUrl) ? _sriUrl : ''; } catch (e) { return ''; } }
 
@@ -33,14 +41,17 @@
   function consultar() {
     var url = cfg.url ? cfg.url + (cfg.url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now() : base() + '/version';
     var leer = cfg.leer || function (r) { return r.json().then(function (j) { return j && j.v; }); };
-    fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return leer(r); }).then(function (v) {
-      if (v === undefined || v === null || v === '') return;
-      v = String(v).trim();
-      if (actual === null) { actual = v; return; }
-      if (v !== actual) mostrar();
-    }).catch(function () {});
+    est.consultas++; est.hora = new Date().toLocaleTimeString();
+    fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return leer(r); }).then(function (v) {
+      if (v === undefined || v === null || v === '') throw new Error('respuesta vacía');
+      v = String(v).trim(); est.servidor = v; est.error = '';
+      if (actual === null) { actual = v; est.base = v; }
+      else if (v !== actual) mostrar();
+      pintarDiag();
+    }).catch(function (e) { est.error = (e && e.message) || 'no se pudo consultar'; pintarDiag(); });
   }
 
+  if (diag) document.addEventListener('DOMContentLoaded', pintarDiag);
   consultar();
   setInterval(consultar, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) consultar(); });

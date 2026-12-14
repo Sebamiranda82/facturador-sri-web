@@ -8,37 +8,38 @@
     <!-- TEMA ÚNICO: es el mismo archivo que usa CFB (colores, botones, pestañas, tipografías). Se cambia allá y cambia acá. -->
     <link rel="stylesheet" href="https://ferreteria.anuarsistemas.com/css/theme.css?v=3">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="iva_calculo.js?v=20261214c"></script>
-    <script src="excel_utils.js?v=20261214c"></script>
-    <script src="api_cliente.js?v=20261214c"></script>
+    <script src="iva_calculo.js?v=20261214f"></script>
+    <script src="excel_utils.js?v=20261214f"></script>
+    <script src="diagnostico_cliente.js?v=20261214f"></script>
+    <script src="api_cliente.js?v=20261214f"></script>
     <script src="https://srifactu-production.up.railway.app/compartido/almacen_local_cliente.js"></script>
     <script src="https://srifactu-production.up.railway.app/compartido/temas_motor_cliente.js"></script>
-    <script src="temas_facturador_cliente.js?v=20261214c"></script>
-    <script src="transferencias_guardadas_cliente.js?v=20261214c"></script>
-    <script src="ui_modal.js?v=20261214c"></script>
-    <script src="sesion_ui.js?v=20261214c"></script>
-    <script src="catalogo_cliente.js?v=20261214c"></script>
-    <script src="productos_cliente.js?v=20261214c"></script>
-    <script src="barra-inferior.js?v=20261214c"></script>
+    <script src="temas_facturador_cliente.js?v=20261214f"></script>
+    <script src="transferencias_guardadas_cliente.js?v=20261214f"></script>
+    <script src="ui_modal.js?v=20261214f"></script>
+    <script src="sesion_ui.js?v=20261214f"></script>
+    <script src="catalogo_cliente.js?v=20261214f"></script>
+    <script src="productos_cliente.js?v=20261214f"></script>
+    <script src="barra-inferior.js?v=20261214f"></script>
     <script>window.AutoActualizarConfig = { url: 'version.txt', leer: r => r.text(), texto: 'Hay una versión nueva del Facturador', abajo: 'calc(var(--bi-alto,64px) + env(safe-area-inset-bottom,0px) + 16px)' };</script>
-    <script src="auto-actualizar.js?v=20261214c"></script>
-    <script src="barra_facturador_cliente.js?v=20261214c"></script>
-    <script src="lineas_factura_cliente.js?v=20261214c"></script>
-    <script src="comision_cliente.js?v=20261214c"></script>
-    <script src="concepto_cliente.js?v=20261214c"></script>
-    <script src="texto_transferencia_cliente.js?v=20261214c"></script>
-    <script src="emisor_cliente.js?v=20261214c"></script>
-    <script src="certificado_cliente.js?v=20261214c"></script>
-    <script src="datos_empresa_cliente.js?v=20261214c"></script>
-    <script src="logo_empresa_cliente.js?v=20261214c"></script>
-    <script src="comprobante_datos_cliente.js?v=20261214c"></script>
-    <script src="comprobante_pdf_cliente.js?v=20261214c"></script>
-    <script src="comprobante_ticket_cliente.js?v=20261214c"></script>
-    <script src="impresion_cliente.js?v=20261214c"></script>
-    <script src="clientes_cliente.js?v=20261214c"></script>
-    <script src="comprobante_ui_cliente.js?v=20261214c"></script>
-    <script src="nota_credito_cliente.js?v=20261214c"></script>
-    <script src="listado_documentos_cliente.js?v=20261214c"></script>
+    <script src="auto-actualizar.js?v=20261214f"></script>
+    <script src="barra_facturador_cliente.js?v=20261214f"></script>
+    <script src="lineas_factura_cliente.js?v=20261214f"></script>
+    <script src="comision_cliente.js?v=20261214f"></script>
+    <script src="concepto_cliente.js?v=20261214f"></script>
+    <script src="texto_transferencia_cliente.js?v=20261214f"></script>
+    <script src="emisor_cliente.js?v=20261214f"></script>
+    <script src="certificado_cliente.js?v=20261214f"></script>
+    <script src="datos_empresa_cliente.js?v=20261214f"></script>
+    <script src="logo_empresa_cliente.js?v=20261214f"></script>
+    <script src="comprobante_datos_cliente.js?v=20261214f"></script>
+    <script src="comprobante_pdf_cliente.js?v=20261214f"></script>
+    <script src="comprobante_ticket_cliente.js?v=20261214f"></script>
+    <script src="impresion_cliente.js?v=20261214f"></script>
+    <script src="clientes_cliente.js?v=20261214f"></script>
+    <script src="comprobante_ui_cliente.js?v=20261214f"></script>
+    <script src="nota_credito_cliente.js?v=20261214f"></script>
+    <script src="listado_documentos_cliente.js?v=20261214f"></script>
     <style>
         body { background: var(--bg); color: var(--text); font-family: var(--fuente-texto); margin: 0; }
         input[type=number]::-webkit-inner-spin-button,
@@ -1495,10 +1496,10 @@ function generarYDescargarXML() {
 // Sesión: EXIGIR_LOGIN pasa a true cuando el servidor ya exige token (Fase 3).
 const EXIGIR_LOGIN = true;
 Api.init(CFB_SERVER_URL);
-Catalogo.montarPanel(document.getElementById('catalogo-oculto'));   // sigue activo solo para la lectura de Excel y el IVA de la factura
-Clientes.montarPanel(document.getElementById('panel-clientes'));
-Productos.montarPanel(document.getElementById('panel-catalogo'));
-BarraFacturador.iniciar();
+Diagnostico.arrancar('Catalogo', () => Catalogo.montarPanel(document.getElementById('catalogo-oculto')));
+Diagnostico.arrancar('Clientes (panel)', () => Clientes.montarPanel(document.getElementById('panel-clientes')));
+Diagnostico.arrancar('Servicios/Producto (panel)', () => Productos.montarPanel(document.getElementById('panel-catalogo')));
+Diagnostico.arrancar('Barra inferior', () => BarraFacturador.iniciar());
 DatosEmpresa.montar(document.getElementById('empresa-datos'));
 LogoEmpresa.montar(document.getElementById('empresa-logo'));
 Comprobante.configurar({ emisor: () => EMISOR });
@@ -1522,7 +1523,7 @@ LineasFactura.montar(document.getElementById('bloque-productos'), () => {
     if (hay) { document.getElementById('prod-nombre').value = v.nombre; document.getElementById('prod-iva').value = v.iva; }
 });
 Concepto.montar(document.getElementById('xml-producto'));
-Clientes.montar({ cedula: document.getElementById('xml-cedula'), nombre: document.getElementById('xml-nombre') });
+Diagnostico.arrancar('Clientes (factura)', () => Clientes.montar({ cedula: document.getElementById('xml-cedula'), nombre: document.getElementById('xml-nombre') }));
 Comision.montar({ importe: document.getElementById('obs-importe'), pct: document.getElementById('xml-pct'), monto: document.getElementById('xml-ganancia') });
 // Listado de Documentos: filtro por tipo y rango de fechas (listado_documentos_cliente.js).
 ListadoDocumentos.iniciar({ api: Api, obtenerFacturas: () => facturasSRI, pintarFacturas: renderTablaFacturas,
