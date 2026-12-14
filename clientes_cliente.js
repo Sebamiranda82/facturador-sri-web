@@ -3,7 +3,7 @@
    Datos de cada cliente, los que pide el SRI para emitir una factura:
      cédula o RUC · nombre o razón social · dirección · localidad · correo electrónico
    Uso:  Clientes.montar({ cedula: <input>, nombre: <input> })   → al escribir una cédula guardada, completa el nombre
-         Clientes.abrir()                                         → abre la ventana de clientes
+         Clientes.montarPanel(<contenedor>)                       → dibuja el panel de clientes (igual que Productos.montarPanel)
          Clientes.buscar(cedula)                                  → datos completos del cliente (para armar la factura)
    Dónde se guardan: hoy en el navegador, por usuario (Almacen). Para pasarlos a MySQL solo se cambia el objeto Almacen
    de abajo por llamadas al servidor; el resto del archivo no cambia.
@@ -52,7 +52,8 @@ const Clientes = (() => {
         try {
             const marca = Almacen.clave() + ':importado';
             if (localStorage.getItem(marca)) return;
-            const viejo = JSON.parse(localStorage.getItem(VIEJO) || '{}'), m = Almacen.leer();
+            const crudo = localStorage.getItem(VIEJO); if (!crudo) return;   // sin directorio anterior: no se marca, por si aparece después
+            const viejo = JSON.parse(crudo), m = Almacen.leer();
             Object.values(viejo).forEach(v => { if (v && v.cedula && !m[v.cedula]) m[v.cedula] = { cedula: v.cedula, nombre: String(v.nombre || '').toUpperCase(), direccion: '', localidad: '', correo: '' }; });
             Almacen.escribir(m); localStorage.setItem(marca, '1');
         } catch (e) { /* sin directorio anterior */ }
@@ -95,8 +96,30 @@ const Clientes = (() => {
         $('cli-cedula').scrollIntoView({ block: 'nearest' });
     }
     function quitar(cedula) { const m = Almacen.leer(); delete m[cedula]; Almacen.escribir(m); pintar(); }
-    function abrir() { importarViejo(); pintar(); $('modal-clientes').classList.add('open'); }
-    function cerrar() { $('modal-clientes').classList.remove('open'); }
+
+    function montarPanel(cont) {
+        cont.innerHTML = `
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px;">
+          <div style="font-size:13px; font-weight:700; letter-spacing:2px; margin-bottom:6px;">👥 CLIENTES</div>
+          <div style="font-size:11px; margin-bottom:14px;">Datos que pide el SRI para facturar. Al escribir la cédula o el RUC en la factura, se completa el nombre.</div>
+          <div style="display:grid; gap:8px; margin-bottom:12px;">
+            <input class="modal-input" id="cli-cedula" type="text" maxlength="13" inputmode="numeric" placeholder="Cédula o RUC (10 o 13 dígitos)" style="font-size:13px;">
+            <input class="modal-input" id="cli-nombre" type="text" maxlength="120" placeholder="Nombre o razón social" style="font-size:13px;">
+            <input class="modal-input" id="cli-direccion" type="text" maxlength="200" placeholder="Dirección" style="font-size:13px;">
+            <input class="modal-input" id="cli-localidad" type="text" maxlength="80" placeholder="Localidad (ciudad)" style="font-size:13px;">
+            <input class="modal-input" id="cli-correo" type="email" maxlength="120" placeholder="Correo electrónico" style="font-size:13px;">
+            <div id="cli-msg" style="font-size:12px; min-height:16px; color:var(--danger);"></div>
+            <button id="cli-guardar">GUARDAR</button>
+          </div>
+          <div id="cli-lista"></div>
+        </div>`;
+        $('cli-cedula').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); };
+        $('cli-nombre').oninput = e => { e.target.value = e.target.value.toUpperCase(); };
+        $('cli-guardar').onclick = guardar;
+        importarViejo(); pintar();
+        window.addEventListener('sesion-lista', () => { importarViejo(); pintar(); });
+        window.addEventListener('sesion-cerrada', pintar);
+    }
 
     /* Al escribir una cédula o RUC guardado en el formulario de la factura, completa el nombre. */
     function montar({ cedula, nombre }) {
@@ -109,5 +132,5 @@ const Clientes = (() => {
         });
     }
 
-    return { montar, abrir, cerrar, guardar, editar, quitar, buscar };
+    return { montar, montarPanel, guardar, editar, quitar, buscar };
 })();

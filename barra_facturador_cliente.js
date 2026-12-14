@@ -8,7 +8,7 @@
 ══════════════════════════════════════════════════ */
 const BarraFacturador = (() => {
     let control = null;
-    const PANEL_A_BOTON = { nueva: 'facturar', facturas: 'facturar', borradores: 'facturar', catalogo: 'productos', empresa: 'empresa' };
+    const PANEL_A_BOTON = { clientes: 'clientes', nueva: 'facturar', facturas: 'facturar', borradores: 'facturar', catalogo: 'productos', empresa: 'empresa' };
 
     function ir(panel) { mostrarPanel(panel); return false; }   // el botón activo lo marca alCambiarPanel
 
@@ -16,7 +16,7 @@ const BarraFacturador = (() => {
         if (control || !window.BarraInferior) return;
         control = BarraInferior.montar({
             items: [
-                { id: 'clientes',  texto: 'Clientes',           icono: 'personas',  onClick: () => { Clientes.abrir(); return false; } },
+                { id: 'clientes',  texto: 'Clientes',           icono: 'personas',  onClick: () => ir('clientes') },
                 { id: 'facturar',  texto: 'Facturar',           icono: 'factura',   destacado: true, onClick: () => ir('nueva') },
                 { id: 'productos', texto: 'Servicios', icono: 'productos', onClick: () => ir('catalogo') },
                 { id: 'empresa',   texto: 'Empresa',            icono: 'empresa',   onClick: () => ir('empresa') },
