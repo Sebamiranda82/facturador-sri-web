@@ -5,20 +5,29 @@
    Uso:  Clientes.montar({ cedula: <input>, nombre: <input> })   → al escribir una cédula guardada, completa el nombre
          Clientes.montarPanel(<contenedor>)                       → dibuja el panel de clientes (igual que Productos.montarPanel)
          Clientes.buscar(cedula)                                  → datos completos del cliente (para armar la factura)
-   Dónde se guardan: hoy en el navegador, por usuario (Almacen). Para pasarlos a MySQL solo se cambia el objeto Almacen
-   de abajo por llamadas al servidor; el resto del archivo no cambia.
+   Dónde se guardan: en MySQL, por empresa, vía el servidor (rutas /clientes de srifactu, ver CATALOGOS_V1). El navegador solo
+   mantiene una copia en memoria. Lo que había guardado antes en este navegador se sube solo, una vez.
    Depende de: Api (api_cliente.js) y del tema (variables de theme.css).
 ══════════════════════════════════════════════════ */
 const Clientes = (() => {
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const VIEJO = 'arbitraje_directorio_v1';   // el directorio anterior (alias → cédula y nombre), se importa una sola vez
 
-    /* ── Dónde se guardan (único lugar a cambiar para usar MySQL) ── */
-    const Almacen = {
-        clave() { const u = (typeof Api !== 'undefined' && Api.usuario && Api.usuario()) || null; return 'sri_clientes_v1:' + (u ? u.id : 'anon'); },
-        leer() { try { return JSON.parse(localStorage.getItem(this.clave()) || '{}') || {}; } catch (e) { return {}; } },
-        escribir(m) { try { localStorage.setItem(this.clave(), JSON.stringify(m)); } catch (e) { alert('No se pudo guardar: el navegador no tiene espacio o bloquea el almacenamiento.'); } },
+    /* ── Dónde se guardan: en MySQL, por empresa, a través del servidor (rutas /clientes). El navegador solo
+          guarda una copia en memoria para mostrar la lista y autocompletar. ── */
+    let cache = {};            // cédula/RUC → cliente
+    let cargado = false;
+    const Servidor = {
+        async cargar() {
+            const r = await Api.json('/clientes', 'GET');
+            if (r.ok) { cache = {}; r.data.forEach(c => { cache[c.cedula] = c; }); cargado = true; }
+            return r;
+        },
+        async guardar(c) { const r = await Api.json('/clientes', 'POST', c); if (r.ok) cache[c.cedula] = r.data; return r; },
+        async quitar(cedula) { const r = await Api.json('/clientes/' + encodeURIComponent(cedula), 'DELETE'); if (r.ok) delete cache[cedula]; return r; },
+        limpiar() { cache = {}; cargado = false; },
     };
+    const haySesion = () => typeof Api !== 'undefined' && !!Api.token();
 
     /* ── Validaciones (las mismas reglas del servidor) ── */
     function validarCedula(s) {
@@ -29,7 +38,10 @@ const Clientes = (() => {
         for (let i = 0; i < 9; i++) { let d = Number(s[i]) * (i % 2 === 0 ? 2 : 1); if (d > 9) d -= 9; suma += d; }
         return ((10 - (suma % 10)) % 10) === Number(s[9]) ? null : 'Cédula inválida.';
     }
+    // Consumidor final: solo nueves (13 como en la factura del SRI; también se acepta 10). No lleva más datos.
+    const esConsumidorFinal = s => /^(9{10}|9{13})$/.test(s);
     function validarIdentificacion(s) {
+        if (esConsumidorFinal(s)) return null;
         if (/^\d{10}$/.test(s)) return validarCedula(s);
         if (/^\d{13}$/.test(s)) {
             if (!s.endsWith('001')) return 'El RUC debe terminar en 001.';
@@ -40,6 +52,7 @@ const Clientes = (() => {
     const validarCorreo = c => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) && c.length <= 120 ? null : 'Correo electrónico inválido.';
 
     function validar(c) {
+        if (esConsumidorFinal(c.cedula)) return validarIdentificacion(c.cedula) || (c.nombre.length < 3 ? 'Escribí el nombre (ej: CONSUMIDOR FINAL).' : null);
         return validarIdentificacion(c.cedula)
             || (c.nombre.length < 3 ? 'Escribí el nombre o la razón social.' : null)
             || (c.direccion.length < 3 ? 'Escribí la dirección.' : null)
@@ -47,46 +60,60 @@ const Clientes = (() => {
             || validarCorreo(c.correo);
     }
 
-    /* ── Importar el directorio anterior (una sola vez): conserva cédula y nombre; lo que falta queda para completar ── */
-    function importarViejo() {
+    /* ── Migración (una sola vez por usuario): lo que había guardado en este navegador (clientes de la versión anterior y el
+          directorio viejo de alias) se sube al servidor. Lo incompleto (sin dirección/localidad/correo) queda marcado para completar. ── */
+    async function migrarLocal() {
         try {
-            const marca = Almacen.clave() + ':importado';
-            if (localStorage.getItem(marca)) return;
-            const crudo = localStorage.getItem(VIEJO); if (!crudo) return;   // sin directorio anterior: no se marca, por si aparece después
-            const viejo = JSON.parse(crudo), m = Almacen.leer();
-            Object.values(viejo).forEach(v => { if (v && v.cedula && !m[v.cedula]) m[v.cedula] = { cedula: v.cedula, nombre: String(v.nombre || '').toUpperCase(), direccion: '', localidad: '', correo: '' }; });
-            Almacen.escribir(m); localStorage.setItem(marca, '1');
-        } catch (e) { /* sin directorio anterior */ }
+            const u = Api.usuario && Api.usuario(); if (!u) return 0;
+            const marca = 'sri_clientes_v1:' + u.id + ':migrado';
+            if (localStorage.getItem(marca)) return 0;
+            const lista = [];
+            try { Object.values(JSON.parse(localStorage.getItem('sri_clientes_v1:' + u.id) || '{}')).forEach(c => lista.push(c)); } catch (e) { /* nada */ }
+            try { Object.values(JSON.parse(localStorage.getItem(VIEJO) || '{}')).forEach(v => { if (v && v.cedula) lista.push({ cedula: v.cedula, nombre: String(v.nombre || ''), direccion: '', localidad: '', correo: '' }); }); } catch (e) { /* nada */ }
+            let subidos = 0;
+            for (const c of lista) {
+                if (cache[c.cedula]) continue;   // ya está en el servidor
+                const r = await Servidor.guardar({ cedula: c.cedula, nombre: c.nombre, direccion: c.direccion || '', localidad: c.localidad || '', correo: c.correo || '' });
+                if (r.ok) subidos++;
+            }
+            localStorage.setItem(marca, '1'); localStorage.removeItem('sri_clientes_v1:' + u.id);
+            return subidos;
+        } catch (e) { return 0; }
     }
 
-    const buscar = cedula => Almacen.leer()[String(cedula || '').trim()] || null;
+    const buscar = cedula => cache[String(cedula || '').trim()] || null;
     const $ = id => document.getElementById(id);
     const completo = c => !validar(c);
 
     function pintar() {
-        const lista = Object.values(Almacen.leer()).sort((a, b) => a.nombre.localeCompare(b.nombre));
-        $('cli-lista').innerHTML = lista.length ? lista.map(c => `
+        const caja = $('cli-lista'); if (!caja) return;
+        if (!haySesion()) { caja.innerHTML = '<div style="text-align:center; padding:16px; font-size:12px;">Ingresá con tu cuenta para ver tus clientes.</div>'; return; }
+        if (!cargado) { caja.innerHTML = '<div style="text-align:center; padding:16px; font-size:12px;">Cargando…</div>'; return; }
+        const lista = Object.values(cache).sort((a, b) => a.nombre.localeCompare(b.nombre));
+        caja.innerHTML = lista.length ? lista.map(c => `
             <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:10px 12px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <div style="min-width:0; cursor:pointer;" onclick="Clientes.editar('${esc(c.cedula)}')">
+                <div style="min-width:0; cursor:pointer;" data-edit="${esc(c.cedula)}">
                     <div style="font-size:12px; font-weight:700;">${esc(c.nombre)}</div>
                     <div style="font-size:11px; margin-top:2px;">${esc(c.cedula)}${c.correo ? ' · ' + esc(c.correo) : ''}</div>
                     <div style="font-size:11px;">${esc([c.direccion, c.localidad].filter(Boolean).join(', '))}</div>
                     ${completo(c) ? '' : '<div style="font-size:11px; color:var(--danger); margin-top:2px;">Faltan datos: tocá para completar</div>'}
                 </div>
-                <button onclick="Clientes.quitar('${esc(c.cedula)}')" title="Quitar">✕</button>
+                <button data-del="${esc(c.cedula)}" title="Quitar">✕</button>
             </div>`).join('') : '<div style="text-align:center; padding:16px; font-size:12px;">Sin clientes guardados</div>';
     }
 
     function limpiarForm() { ['cli-cedula', 'cli-nombre', 'cli-direccion', 'cli-localidad', 'cli-correo'].forEach(i => $(i).value = ''); $('cli-msg').textContent = ''; }
 
-    function guardar() {
+    async function guardar() {
         const c = { cedula: $('cli-cedula').value.trim(), nombre: $('cli-nombre').value.trim().toUpperCase(), direccion: $('cli-direccion').value.trim(),
                     localidad: $('cli-localidad').value.trim(), correo: $('cli-correo').value.trim().toLowerCase() };
         const err = validar(c);
         if (err) { $('cli-msg').textContent = err; return; }
-        const m = Almacen.leer(); m[c.cedula] = c; Almacen.escribir(m);
+        const btn = $('cli-guardar'); btn.disabled = true; $('cli-msg').textContent = '';
+        const r = await Servidor.guardar(c);
+        btn.disabled = false;
+        if (!r.ok) { $('cli-msg').textContent = r.error || 'No se pudo guardar. Intentá de nuevo.'; return; }
         limpiarForm(); pintar();
-        $('cli-msg').style.color = ''; $('cli-msg').textContent = '';
     }
 
     function editar(cedula) {
@@ -95,7 +122,21 @@ const Clientes = (() => {
         $('cli-localidad').value = c.localidad; $('cli-correo').value = c.correo; $('cli-msg').textContent = '';
         $('cli-cedula').scrollIntoView({ block: 'nearest' });
     }
-    function quitar(cedula) { const m = Almacen.leer(); delete m[cedula]; Almacen.escribir(m); pintar(); }
+    async function quitar(cedula) {
+        const r = await Servidor.quitar(cedula);
+        if (!r.ok) { $('cli-msg').textContent = r.error || 'No se pudo quitar.'; return; }
+        pintar();
+    }
+
+    // Trae los clientes de la empresa de la sesión (y migra lo viejo del navegador, una sola vez).
+    async function recargar() {
+        if (!haySesion()) { Servidor.limpiar(); pintar(); return; }
+        pintar();
+        const r = await Servidor.cargar();
+        if (!r.ok) { const m = $('cli-msg'); if (m) m.textContent = r.error || 'No se pudieron cargar los clientes.'; return; }
+        if (await migrarLocal()) await Servidor.cargar();
+        pintar();
+    }
 
     function montarPanel(cont) {
         cont.innerHTML = `
@@ -116,9 +157,13 @@ const Clientes = (() => {
         $('cli-cedula').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); };
         $('cli-nombre').oninput = e => { e.target.value = e.target.value.toUpperCase(); };
         $('cli-guardar').onclick = guardar;
-        importarViejo(); pintar();
-        window.addEventListener('sesion-lista', () => { importarViejo(); pintar(); });
-        window.addEventListener('sesion-cerrada', pintar);
+        $('cli-lista').onclick = e => {
+            const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+            if (del) quitar(del.dataset.del); else if (ed) editar(ed.dataset.edit);
+        };
+        recargar();
+        window.addEventListener('sesion-lista', recargar);
+        ['sesion-cerrada', 'sesion-expirada'].forEach(ev => window.addEventListener(ev, () => { Servidor.limpiar(); pintar(); }));
     }
 
     /* Al escribir una cédula o RUC guardado en el formulario de la factura, completa el nombre. */
@@ -126,11 +171,10 @@ const Clientes = (() => {
         if (!cedula || !nombre) return;
         cedula.addEventListener('input', () => {
             if (cedula.value.length !== 10 && cedula.value.length !== 13) return;
-            importarViejo();
             const c = buscar(cedula.value);
             if (c && (!nombre.value || nombre.value === 'CONSUMIDOR FINAL')) nombre.value = c.nombre;
         });
     }
 
-    return { montar, montarPanel, guardar, editar, quitar, buscar };
+    return { montar, montarPanel, buscar };
 })();
