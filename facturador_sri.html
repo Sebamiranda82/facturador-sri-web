@@ -30,6 +30,7 @@
     <script src="comprobante_pdf_cliente.js"></script>
     <script src="comprobante_ticket_cliente.js"></script>
     <script src="impresion_cliente.js"></script>
+    <script src="clientes_cliente.js"></script>
     <script src="comprobante_ui_cliente.js"></script>
     <script src="nota_credito_cliente.js"></script>
     <script src="listado_documentos_cliente.js"></script>
@@ -97,12 +98,12 @@
             margin-top: 8px; font-size: 11px; padding: 6px 12px;
         }
         
-        /* Modal directorio contrapartes */
-        #modal-directorio {
+        /* Modal clientes */
+        #modal-clientes {
             display: none; position: fixed; inset: 0; z-index: 9998;
             background: rgba(0,0,0,0.85); align-items: center; justify-content: center;
         }
-        #modal-directorio.open { display: flex; }
+        #modal-clientes.open { display: flex; }
     </style>
 </head>
 <body>
@@ -118,9 +119,9 @@
             </div>
             <div style="margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:8px; min-width:0;">
                 <span id="tema-selector" style="font-size:11px; color:#94a3b8;"></span>
-                <button onclick="abrirDirectorio()"
+                <button onclick="Clientes.abrir()"
                     style="background:none; border:1px solid #2d3748; color:#718096; border-radius:6px; padding:6px 12px; font-size:11px; cursor:pointer;">
-                    📋 Directorio
+                    👥 Clientes
                 </button>
             </div>
         </div>
@@ -437,30 +438,28 @@
      MODAL DIRECTORIO DE CONTRAPARTES
      Alias → Cédula + Nombre
 ══════════════════════════════════════════════ -->
-<div id="modal-directorio">
+<div id="modal-clientes">
     <div class="modal-box" style="max-width:500px;">
-        <div class="modal-title">📋 DIRECTORIO DE CONTRAPARTES</div>
-        <div style="font-size:11px; color:#718096; margin-bottom:16px;">
-            Asociá cada alias con la cédula y nombre del cliente para autocompletar la factura.
+        <div class="modal-title">👥 CLIENTES</div>
+        <div style="font-size:11px; margin-bottom:16px;">
+            Guardá los datos que pide el SRI para facturar. Al escribir la cédula o el RUC en la factura, se completa el nombre.
         </div>
-        <!-- Agregar nuevo -->
-        <div style="background:#0f1117; border-radius:10px; padding:14px; margin-bottom:16px;">
-            <div style="font-size:11px; color:#f7c948; font-weight:700; margin-bottom:10px;">+ NUEVO CONTACTO</div>
+        <div style="background:var(--bg); border-radius:var(--radius); padding:14px; margin-bottom:16px;">
+            <div style="font-size:11px; font-weight:700; margin-bottom:10px;">+ NUEVO CLIENTE</div>
             <div style="display:grid; gap:8px;">
-                <input class="modal-input" id="dir-alias" type="text" placeholder="Alias (ej: kene1225)" style="font-size:13px;">
-                <input class="modal-input" id="dir-cedula" type="text" maxlength="13" placeholder="Cédula / RUC (10 o 13 dígitos)"
+                <input class="modal-input" id="cli-cedula" type="text" maxlength="13" inputmode="numeric" placeholder="Cédula o RUC (10 o 13 dígitos)"
                     oninput="this.value=this.value.replace(/\D/g,'')" style="font-size:13px;">
-                <input class="modal-input" id="dir-nombre" type="text" placeholder="Nombre completo"
+                <input class="modal-input" id="cli-nombre" type="text" maxlength="120" placeholder="Nombre o razón social"
                     oninput="this.value=this.value.toUpperCase()" style="font-size:13px;">
-                <button onclick="guardarContacto()"
-                    style="background:#f7c948; color:#0f1117; border:none; border-radius:8px; padding:10px; font-size:12px; font-weight:800; cursor:pointer;">
-                    GUARDAR CONTACTO
-                </button>
+                <input class="modal-input" id="cli-direccion" type="text" maxlength="200" placeholder="Dirección" style="font-size:13px;">
+                <input class="modal-input" id="cli-localidad" type="text" maxlength="80" placeholder="Localidad (ciudad)" style="font-size:13px;">
+                <input class="modal-input" id="cli-correo" type="email" maxlength="120" placeholder="Correo electrónico" style="font-size:13px;">
+                <div id="cli-msg" style="font-size:12px; min-height:16px; color:var(--danger);"></div>
+                <button onclick="Clientes.guardar()">GUARDAR CLIENTE</button>
             </div>
         </div>
-        <!-- Lista -->
-        <div id="lista-directorio" style="max-height:300px; overflow-y:auto;"></div>
-        <button class="btn-xml btn-close" onclick="cerrarDirectorio()" style="margin-top:12px; width:100%;">✕ Cerrar</button>
+        <div id="cli-lista" style="max-height:300px; overflow-y:auto;"></div>
+        <button class="btn-xml btn-close" onclick="Clientes.cerrar()" style="margin-top:12px; width:100%;">✕ Cerrar</button>
     </div>
 </div>
 
@@ -493,85 +492,6 @@ function hoyEcuador() {
     const ahora = new Date();
     const ec = new Date(ahora.getTime() - 5 * 60 * 60 * 1000);
     return ec.toISOString().slice(0, 10);
-}
-
-/* ══════════════════════════════
-   DIRECTORIO DE CONTRAPARTES
-══════════════════════════════ */
-const LS_DIRECTORIO = 'arbitraje_directorio_v1';
-let directorio = {};
-try { directorio = JSON.parse(localStorage.getItem(LS_DIRECTORIO) || '{}'); } catch(e) { directorio = {}; }
-
-function abrirDirectorio() {
-    renderDirectorio();
-    document.getElementById('modal-directorio').classList.add('open');
-}
-
-function cerrarDirectorio() {
-    document.getElementById('modal-directorio').classList.remove('open');
-}
-
-function prefillDirectorio(alias) {
-    document.getElementById('dir-alias').value = alias;
-    document.getElementById('dir-cedula').value = '';
-    document.getElementById('dir-nombre').value = '';
-}
-
-function guardarContacto() {
-    const alias  = document.getElementById('dir-alias').value.trim().toLowerCase();
-    const cedula = document.getElementById('dir-cedula').value.trim();
-    const nombre = document.getElementById('dir-nombre').value.trim().toUpperCase();
-
-    if (!alias || !cedula || !nombre) { alert('Completá todos los campos'); return; }
-    if (cedula.length !== 10 && cedula.length !== 13) { alert('Cédula debe tener 10 o 13 dígitos'); return; }
-
-    directorio[alias] = { cedula, nombre };
-    localStorage.setItem(LS_DIRECTORIO, JSON.stringify(directorio));
-
-    document.getElementById('dir-alias').value = '';
-    document.getElementById('dir-cedula').value = '';
-    document.getElementById('dir-nombre').value = '';
-
-    renderDirectorio();
-}
-
-function eliminarContacto(alias) {
-    delete directorio[alias];
-    localStorage.setItem(LS_DIRECTORIO, JSON.stringify(directorio));
-    renderDirectorio();
-}
-
-function renderDirectorio() {
-    const div   = document.getElementById('lista-directorio');
-    const keys  = Object.keys(directorio);
-    if (!keys.length) {
-        div.innerHTML = '<div style="text-align:center; color:#4a5568; padding:16px; font-size:12px;">Sin contactos guardados</div>';
-        return;
-    }
-    div.innerHTML = keys.sort().map(alias => {
-        const c = directorio[alias];
-        return `<div style="background:#0f1117; border:1px solid #2d3748; border-radius:8px; padding:10px 12px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
-            <div>
-                <div style="font-size:12px; font-weight:700; color:#f7c948;">${alias}</div>
-                <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${c.cedula} · ${c.nombre}</div>
-            </div>
-            <button onclick="eliminarContacto('${alias}')"
-                style="background:none; border:1px solid #374151; color:#4a5568; border-radius:6px; padding:4px 8px; font-size:11px; cursor:pointer;">
-                ✕
-            </button>
-        </div>`;
-    }).join('');
-}
-
-function autocompletarDesdeDirectorio(alias) {
-    if (!alias) return;
-    const contacto = directorio[alias.toLowerCase()];
-    if (contacto) {
-        const inpCed = document.getElementById('xml-cedula');
-        const inpNom = document.getElementById('xml-nombre');
-        if (!inpCed.value) inpCed.value = contacto.cedula;
-        if (!inpNom.value) inpNom.value = contacto.nombre;
-    }
 }
 
 /* ══════════════════════════════
@@ -1629,6 +1549,7 @@ LineasFactura.montar(document.getElementById('bloque-productos'), () => {
     if (hay) { document.getElementById('prod-nombre').value = v.nombre; document.getElementById('prod-iva').value = v.iva; }
 });
 Concepto.montar(document.getElementById('xml-producto'));
+Clientes.montar({ cedula: document.getElementById('xml-cedula'), nombre: document.getElementById('xml-nombre') });
 Comision.montar({ importe: document.getElementById('obs-importe'), pct: document.getElementById('xml-pct'), monto: document.getElementById('xml-ganancia') });
 // Listado de Documentos: filtro por tipo y rango de fechas (listado_documentos_cliente.js).
 ListadoDocumentos.iniciar({ api: Api, obtenerFacturas: () => facturasSRI, pintarFacturas: renderTablaFacturas,
