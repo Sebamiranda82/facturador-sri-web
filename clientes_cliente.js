@@ -81,6 +81,7 @@ const Clientes = (() => {
         } catch (e) { return 0; }
     }
 
+    const lista = () => Object.values(cache).sort((a, b) => a.nombre.localeCompare(b.nombre));
     const buscar = cedula => cache[String(cedula || '').trim()] || null;
     const $ = id => document.getElementById(id);
     const completo = c => !validar(c);
@@ -176,5 +177,5 @@ const Clientes = (() => {
         });
     }
 
-    return { montar, montarPanel, buscar };
+    return { montar, montarPanel, buscar, lista };
 })();
