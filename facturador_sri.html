@@ -146,8 +146,6 @@
             class="pestana">
             📝 Facturas Guardadas
         </button>
-        <button id="btn-tab-catalogo" class="pestana" style="display:none;" tabindex="-1" aria-hidden="true"></button>
-        <button id="btn-tab-empresa" class="pestana" style="display:none;" tabindex="-1" aria-hidden="true"></button>
     </div>
 
     <div id="panel-nueva" style="display:none;">
@@ -583,16 +581,21 @@ async function verificarEstadoFinal(numeroFactura, intento) {
 /* ══════════════════════════════
    PESTAÑAS Y BORRADORES
 ══════════════════════════════ */
+// Paneles de la pantalla. Cada uno lo abre un botón de la barra inferior (barra_facturador_cliente.js).
+// Los de "facturar" tienen además pestañas propias arriba; los demás (catálogo, empresa) no las muestran.
 const PANELES = ['nueva', 'facturas', 'borradores', 'catalogo', 'empresa'];
+const PANELES_FACTURAR = ['nueva', 'facturas', 'borradores'];
 function mostrarPanel(panel) {
     PANELES.forEach(nombre => {
         const activo = nombre === panel;
         document.getElementById('panel-' + nombre).style.display = activo ? 'block' : 'none';
         const btn = document.getElementById('btn-tab-' + nombre);
+        if (!btn) return;
         btn.classList.toggle('activo', activo);   // el tema (css/theme.css) dibuja la pestaña activa
         btn.setAttribute('aria-selected', activo ? 'true' : 'false');
         if (activo && btn.scrollIntoView) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
+    document.getElementById('barra-tabs').style.display = PANELES_FACTURAR.includes(panel) ? '' : 'none';
     if (panel === 'nueva' && !opXML) abrirFacturaDirecta(); // sin factura en curso: arma una nueva
     if (panel === 'facturas') ListadoDocumentos.alAbrir();
     if (panel === 'borradores') cargarBorradores();
