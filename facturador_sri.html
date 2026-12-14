@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Facturador SRI - MIRANDA ANDRES SEBASTIAN</title>
     <!-- Archivos COMPARTIDOS por todas las aplicaciones (facturador, CFB, herrajes): viven en una sola carpeta del servidor. -->
-    <link rel="stylesheet" href="https://srifactu-production.up.railway.app/compartido/temas_paleta.css">
-    <link rel="stylesheet" href="https://srifactu-production.up.railway.app/compartido/temas_vb6.css">
+    <!-- TEMA ÚNICO: es el mismo archivo que usa CFB (colores, botones, pestañas, tipografías). Se cambia allá y cambia acá. -->
+    <link rel="stylesheet" href="https://ferreteria.anuarsistemas.com/css/theme.css?v=3">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="iva_calculo.js"></script>
     <script src="excel_utils.js"></script>
@@ -34,12 +34,12 @@
     <script src="nota_credito_cliente.js"></script>
     <script src="listado_documentos_cliente.js"></script>
     <style>
-        body { background: #0f1117; color: #e2e8f0; font-family: 'Inter', 'Segoe UI', sans-serif; margin: 0; }
+        body { background: var(--bg); color: var(--text); font-family: var(--fuente-texto); margin: 0; }
         input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number] { -moz-appearance: textfield; }
-        .label-sm { font-size: 11px; color: #94a3b8; display: block; margin-bottom: 6px; }
-        .badge { background: #1a2744; border: 1px solid #2d4a8a; border-radius: 8px; padding: 6px 14px; font-size: 11px; color: #60a5fa; }
+        .label-sm { font-size: 11px; color: var(--text); display: block; margin-bottom: 6px; }
+        .badge { background: var(--card); border: 1px solid var(--accent); border-radius: var(--radius); padding: 6px 14px; font-size: 11px; color: var(--text); }
 
         /* ── Modal XML ── */
         /* El formulario de factura vive en la pestaña "Nueva Factura" (ya no es ventana flotante). */
@@ -48,37 +48,35 @@
         @media (min-width: 640px) { #modal-xml .modal-box { padding: 28px; } }
         .form-grid-2 > *, .form-grid-3 > * { min-width: 0; }
         .modal-box {
-            background: #1a1f2e; border: 1px solid #2d3748; border-radius: 16px;
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
             padding: 28px; width: 95%; max-width: 560px; max-height: 90vh; overflow-y: auto;
         }
-        .modal-title { font-size: 14px; font-weight: 800; color: #f7c948; letter-spacing: 1px; margin-bottom: 20px; }
+        .modal-title { font-size: 14px; font-weight: 800; color: var(--text); letter-spacing: 1px; margin-bottom: 20px; }
         .xml-preview {
-            background: #0f1117; border: 1px solid #2d3748; border-radius: 8px;
-            padding: 14px; font-size: 11px; color: #94a3b8; font-family: monospace;
+            background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 14px; font-size: 11px; color: var(--text); font-family: monospace;
             white-space: pre-wrap; word-break: break-all; max-height: 280px; overflow-y: auto;
             margin-top: 16px;
         }
         .btn-xml {
-            padding: 6px 12px; border-radius: 7px; font-size: 11px; font-weight: 700;
-            cursor: pointer; border: none; transition: opacity 0.15s;
+            padding: 6px 12px; font-size: 11px;
         }
-        .btn-xml:hover { opacity: 0.85; }
-        .btn-sri { background: #1d4ed8; color: #fff; }
-        .btn-dl  { background: #166534; color: #4ade80; }
-        .btn-close { background: #374151; color: #e2e8f0; }
+                /* Los botones (.btn-xml, .btn-sri, .btn-dl, .btn-close) toman el estilo único de botones del tema. */
 
         .modal-input {
-            background: #0f1117; border: 1px solid #374151; border-radius: 8px;
-            padding: 10px 14px; color: #e2e8f0; font-size: 14px; width: 100%; outline: none;
+            background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 10px 14px; color: var(--text); font-family: var(--fuente-texto); font-size: 14px; width: 100%; outline: none;
             box-sizing: border-box;
         }
-        .modal-input:focus { border-color: #4a6fa5; }
+        .modal-input:focus { border-color: var(--accent); }
 
         /* El icono del selector de fecha es oscuro por defecto y queda
            invisible sobre este fondo. color-scheme avisa al navegador que
            use su tema oscuro para los controles nativos (fecha, calendario
            emergente), y el filtro invierte el icono en Chrome/Edge. */
         input[type="date"] { color-scheme: dark; }
+        html[data-theme="light"] input[type="date"] { color-scheme: light; }
+        html[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator { filter: none; }
         input[type="date"]::-webkit-calendar-picker-indicator {
             filter: invert(1);
             cursor: pointer;
@@ -96,11 +94,9 @@
         }
 
         .btn-toggle-preview {
-            background: #1a1f2e; color: #94a3b8; border: 1px solid #374151; border-radius: 7px;
-            padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer; margin-top: 8px;
+            margin-top: 8px; font-size: 11px; padding: 6px 12px;
         }
-        .btn-toggle-preview:hover { color: #e2e8f0; }
-
+        
         /* Modal directorio contrapartes */
         #modal-directorio {
             display: none; position: fixed; inset: 0; z-index: 9998;
@@ -134,30 +130,25 @@
 <div style="max-width:800px; margin:0 auto; padding:24px 16px;">
 
     <!-- TABS -->
-    <div id="barra-tabs" style="display:flex; gap:4px; margin-bottom:16px; background:#0f1117; border-radius:10px; padding:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;">
+    <div id="barra-tabs" class="pestanas">
         <button onclick="mostrarPanel('nueva')" id="btn-tab-nueva"
-            style="flex:1 0 auto; white-space:nowrap; padding:10px 12px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;
-                   background:#1a1f2e; color:#f7c948; letter-spacing:0.5px;">
+            class="pestana activo">
             ✚ Nueva Factura
         </button>
         <button onclick="mostrarPanel('facturas')" id="btn-tab-facturas"
-            style="flex:1 0 auto; white-space:nowrap; padding:10px 12px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;
-                   background:transparent; color:#718096; letter-spacing:0.5px;">
+            class="pestana">
             📄 Listado de Documentos
         </button>
         <button onclick="mostrarPanel('borradores')" id="btn-tab-borradores"
-            style="flex:1 0 auto; white-space:nowrap; padding:10px 12px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;
-                   background:transparent; color:#718096; letter-spacing:0.5px;">
+            class="pestana">
             📝 Facturas Guardadas
         </button>
         <button onclick="mostrarPanel('catalogo')" id="btn-tab-catalogo"
-            style="flex:1 0 auto; white-space:nowrap; padding:10px 12px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;
-                   background:transparent; color:#718096; letter-spacing:0.5px;">
+            class="pestana">
             📦 Catálogo
         </button>
         <button onclick="mostrarPanel('empresa')" id="btn-tab-empresa"
-            style="flex:1 0 auto; white-space:nowrap; padding:10px 12px; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;
-                   background:transparent; color:#718096; letter-spacing:0.5px;">
+            class="pestana">
             🏢 Empresa
         </button>
     </div>
@@ -681,9 +672,8 @@ function mostrarPanel(panel) {
         const activo = nombre === panel;
         document.getElementById('panel-' + nombre).style.display = activo ? 'block' : 'none';
         const btn = document.getElementById('btn-tab-' + nombre);
-        btn.style.background = activo ? '#1a1f2e' : 'transparent';
-        btn.style.color      = activo ? '#f7c948' : '#718096';
-        btn.classList.toggle('activa', activo);   // el tema dibuja la pestaña activa "hundida"
+        btn.classList.toggle('activo', activo);   // el tema (css/theme.css) dibuja la pestaña activa
+        btn.setAttribute('aria-selected', activo ? 'true' : 'false');
         if (activo && btn.scrollIntoView) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
     if (panel === 'nueva' && !opXML) abrirFacturaDirecta(); // sin factura en curso: arma una nueva
