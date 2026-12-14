@@ -19,6 +19,8 @@
     <script src="sesion_ui.js"></script>
     <script src="catalogo_cliente.js"></script>
     <script src="productos_cliente.js"></script>
+    <script src="barra-inferior.js"></script>
+    <script src="barra_facturador_cliente.js"></script>
     <script src="lineas_factura_cliente.js"></script>
     <script src="comision_cliente.js"></script>
     <script src="concepto_cliente.js"></script>
@@ -120,10 +122,7 @@
             </div>
             <div style="margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:8px; min-width:0;">
                 <span id="tema-selector" style="font-size:11px; color:#94a3b8;"></span>
-                <button onclick="Clientes.abrir()"
-                    style="background:none; border:1px solid #2d3748; color:#718096; border-radius:6px; padding:6px 12px; font-size:11px; cursor:pointer;">
-                    👥 Clientes
-                </button>
+                
             </div>
         </div>
     </div>
@@ -145,14 +144,8 @@
             class="pestana">
             📝 Facturas Guardadas
         </button>
-        <button onclick="mostrarPanel('catalogo')" id="btn-tab-catalogo"
-            class="pestana">
-            📦 Servicios/Producto
-        </button>
-        <button onclick="mostrarPanel('empresa')" id="btn-tab-empresa"
-            class="pestana">
-            🏢 Empresa
-        </button>
+        <button id="btn-tab-catalogo" class="pestana" style="display:none;" tabindex="-1" aria-hidden="true"></button>
+        <button id="btn-tab-empresa" class="pestana" style="display:none;" tabindex="-1" aria-hidden="true"></button>
     </div>
 
     <div id="panel-nueva" style="display:none;">
@@ -601,6 +594,7 @@ function mostrarPanel(panel) {
     if (panel === 'nueva' && !opXML) abrirFacturaDirecta(); // sin factura en curso: arma una nueva
     if (panel === 'facturas') ListadoDocumentos.alAbrir();
     if (panel === 'borradores') cargarBorradores();
+    if (typeof BarraFacturador !== 'undefined') BarraFacturador.alCambiarPanel(panel);
 }
 
 // Junta los datos del formulario en un solo objeto. La usan tanto el guardado
@@ -1529,6 +1523,7 @@ const EXIGIR_LOGIN = true;
 Api.init(CFB_SERVER_URL);
 Catalogo.montarPanel(document.getElementById('catalogo-oculto'));   // sigue activo solo para la lectura de Excel y el IVA de la factura
 Productos.montarPanel(document.getElementById('panel-catalogo'));
+BarraFacturador.iniciar();
 DatosEmpresa.montar(document.getElementById('empresa-datos'));
 LogoEmpresa.montar(document.getElementById('empresa-logo'));
 Comprobante.configurar({ emisor: () => EMISOR });
