@@ -8,41 +8,41 @@
     <!-- TEMA ÚNICO: es el mismo archivo que usa CFB (colores, botones, pestañas, tipografías). Se cambia allá y cambia acá. -->
     <link rel="stylesheet" href="https://ferreteria.anuarsistemas.com/css/theme.css?v=3">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="iva_calculo.js?v=20261215c"></script>
-    <script src="excel_utils.js?v=20261215c"></script>
-    <script src="diagnostico_cliente.js?v=20261215c"></script>
-    <script src="api_cliente.js?v=20261215c"></script>
+    <script src="iva_calculo.js?v=20261215d"></script>
+    <script src="excel_utils.js?v=20261215d"></script>
+    <script src="diagnostico_cliente.js?v=20261215d"></script>
+    <script src="api_cliente.js?v=20261215d"></script>
     <script src="https://srifactu-production.up.railway.app/compartido/almacen_local_cliente.js"></script>
     <script src="https://srifactu-production.up.railway.app/compartido/temas_motor_cliente.js"></script>
-    <script src="temas_facturador_cliente.js?v=20261215c"></script>
-    <script src="transferencias_guardadas_cliente.js?v=20261215c"></script>
-    <script src="ui_modal.js?v=20261215c"></script>
-    <script src="sesion_ui.js?v=20261215c"></script>
-    <script src="catalogo_cliente.js?v=20261215c"></script>
-    <script src="productos_cliente.js?v=20261215c"></script>
-    <script src="barra-inferior.js?v=20261215c"></script>
+    <script src="temas_facturador_cliente.js?v=20261215d"></script>
+    <script src="transferencias_guardadas_cliente.js?v=20261215d"></script>
+    <script src="ui_modal.js?v=20261215d"></script>
+    <script src="sesion_ui.js?v=20261215d"></script>
+    <script src="catalogo_cliente.js?v=20261215d"></script>
+    <script src="productos_cliente.js?v=20261215d"></script>
+    <script src="barra-inferior.js?v=20261215d"></script>
     <script>window.AutoActualizarConfig = { url: 'version.txt', leer: r => r.text(), texto: 'Hay una versión nueva del Facturador', abajo: 'calc(var(--bi-alto,64px) + env(safe-area-inset-bottom,0px) + 16px)' };</script>
-    <script src="auto-actualizar.js?v=20261215c"></script>
-    <script src="barra_facturador_cliente.js?v=20261215c"></script>
-    <script src="lineas_factura_cliente.js?v=20261215c"></script>
-    <script src="comision_cliente.js?v=20261215c"></script>
-    <script src="concepto_cliente.js?v=20261215c"></script>
-    <script src="texto_transferencia_cliente.js?v=20261215c"></script>
-    <script src="emisor_cliente.js?v=20261215c"></script>
-    <script src="certificado_cliente.js?v=20261215c"></script>
-    <script src="datos_empresa_cliente.js?v=20261215c"></script>
-    <script src="logo_empresa_cliente.js?v=20261215c"></script>
-    <script src="comprobante_datos_cliente.js?v=20261215c"></script>
-    <script src="comprobante_pdf_cliente.js?v=20261215c"></script>
-    <script src="comprobante_ticket_cliente.js?v=20261215c"></script>
-    <script src="impresion_cliente.js?v=20261215c"></script>
-    <script src="sugerencias_cliente.js?v=20261215c"></script>
-    <script src="clientes_cliente.js?v=20261215c"></script>
-    <script src="comprobante_ui_cliente.js?v=20261215c"></script>
-    <script src="nota_credito_cliente.js?v=20261215c"></script>
-    <script src="borradores_cliente.js?v=20261215c"></script>
-    <script src="ambiente_cliente.js?v=20261215c"></script>
-    <script src="listado_documentos_cliente.js?v=20261215c"></script>
+    <script src="auto-actualizar.js?v=20261215d"></script>
+    <script src="barra_facturador_cliente.js?v=20261215d"></script>
+    <script src="lineas_factura_cliente.js?v=20261215d"></script>
+    <script src="comision_cliente.js?v=20261215d"></script>
+    <script src="concepto_cliente.js?v=20261215d"></script>
+    <script src="texto_transferencia_cliente.js?v=20261215d"></script>
+    <script src="emisor_cliente.js?v=20261215d"></script>
+    <script src="certificado_cliente.js?v=20261215d"></script>
+    <script src="datos_empresa_cliente.js?v=20261215d"></script>
+    <script src="logo_empresa_cliente.js?v=20261215d"></script>
+    <script src="comprobante_datos_cliente.js?v=20261215d"></script>
+    <script src="comprobante_pdf_cliente.js?v=20261215d"></script>
+    <script src="comprobante_ticket_cliente.js?v=20261215d"></script>
+    <script src="impresion_cliente.js?v=20261215d"></script>
+    <script src="sugerencias_cliente.js?v=20261215d"></script>
+    <script src="clientes_cliente.js?v=20261215d"></script>
+    <script src="comprobante_ui_cliente.js?v=20261215d"></script>
+    <script src="nota_credito_cliente.js?v=20261215d"></script>
+    <script src="borradores_cliente.js?v=20261215d"></script>
+    <script src="ambiente_cliente.js?v=20261215d"></script>
+    <script src="listado_documentos_cliente.js?v=20261215d"></script>
     <style>
         body { background: var(--bg); color: var(--text); font-family: var(--fuente-texto); margin: 0; }
         input[type=number]::-webkit-inner-spin-button,
@@ -697,6 +697,13 @@ function manejarBotonExcel() {
     }
 }
 
+// Quita un borrador que ya no se va a usar (por ejemplo, uno que el SRI devolvió hace días y no se puede autorizar).
+async function descartarBorrador(secuencial) {
+    if (!confirm('¿Descartar la factura guardada ' + secuencial + '? Se quita de esta lista y no se puede deshacer.')) return;
+    await eliminarBorradorActual(secuencial);
+    cargarBorradores();
+}
+
 async function cargarBorradores() {
     const tbody = document.getElementById('tbody-borradores');
     const aviso = (txt, color = '#4a5568') => `<tr><td colspan="6" style="padding:30px;text-align:center;color:${color};">${txt}</td></tr>`;
@@ -717,6 +724,7 @@ async function cargarBorradores() {
             const clic = tipo !== 'enproceso';
             const etiqueta = tipo === 'sinenviar' ? badgeEstado('PENDIENTE_ENVIO').replace('Por enviar', 'Sin enviar') : badgeEstado(estado);
             const accion = tipo === 'enproceso' ? 'El sistema la está enviando…' : (tipo === 'corregir' ? 'Tocar para corregir →' : 'Tocar para continuar →');
+            const motivo = String(estado || '').includes(':') ? String(estado).split(':').slice(1).join(':').trim().replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])) : '';
             const otroDia = Borradores.esDeOtroDia(b.fecha_emision, hoy) ? '<div style="color:#fbbf24;font-size:10px;">Fecha vieja: se usará la de hoy</div>' : '';
             return `
             <tr ${clic ? `onclick="precargarBorrador(${b.secuencial})" style="cursor:pointer;` : 'style="'}border-bottom:1px solid #1a1f2e;${i%2===0?'background:#0f1117':''};">
@@ -724,8 +732,8 @@ async function cargarBorradores() {
                 <td style="padding:10px 12px;color:#94a3b8;">${b.nombre || '-'}</td>
                 <td style="padding:10px 12px;color:#4ade80;text-align:right;font-weight:700;">$${parseFloat(b.monto||0).toFixed(2)}</td>
                 <td style="padding:10px 12px;color:#718096;font-size:11px;white-space:nowrap;">${new Date(b.actualizado_en).toLocaleString('es-EC',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}${otroDia}</td>
-                <td style="padding:10px 12px;white-space:nowrap;">${etiqueta}</td>
-                <td style="padding:10px 12px;color:#4a5568; font-size:11px;">${accion}</td>
+                <td style="padding:10px 12px;">${etiqueta}${motivo ? `<div style="color:#f87171;font-size:10px;margin-top:3px;max-width:260px;white-space:normal;">${motivo}</div>` : ''}</td>
+                <td style="padding:10px 12px;color:#4a5568; font-size:11px;white-space:nowrap;">${accion}${tipo !== 'enproceso' ? ` <button onclick="event.stopPropagation();descartarBorrador(${b.secuencial})" style="margin-left:10px;background:transparent;border:1px solid #4a5568;color:#94a3b8;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">Descartar</button>` : ''}</td>
             </tr>`;
         }).join('');
     } catch(e) {
