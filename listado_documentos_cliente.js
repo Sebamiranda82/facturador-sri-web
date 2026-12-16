@@ -27,8 +27,8 @@ const ListadoDocumentos = (() => {
     }
     const fmtFecha = v => { const f = fechaISO(v); return f ? `${f.slice(8)}/${f.slice(5, 7)}/${f.slice(0, 4)}` : (v || '-'); };
 
-    const aFilaFactura = f => ({ tipo: '01', numero: f.numero, fechaEmision: f.fechaEmision, cliente: f.cliente || 'CONSUMIDOR FINAL', total: Number(f.total || 0), docSustento: '', estado: f.estadoSri || '' });
-    const aFilaComprobante = c => ({ tipo: c.tipo, numero: c.numero, fechaEmision: c.fechaEmision, cliente: c.cliente || '', total: Number(c.total || 0), docSustento: c.docSustento || '', estado: c.estado || '' });
+    const aFilaFactura = f => ({ tipo: '01', numero: f.numero, fechaEmision: f.fechaEmision, cliente: f.cliente || 'CONSUMIDOR FINAL', total: Number(f.total || 0), docSustento: '', estado: f.estadoSri || '', ambiente: f.ambiente || '' });
+    const aFilaComprobante = c => ({ tipo: c.tipo, numero: c.numero, fechaEmision: c.fechaEmision, cliente: c.cliente || '', total: Number(c.total || 0), docSustento: c.docSustento || '', estado: c.estado || '', ambiente: Ambiente.normalizar(c.ambiente, c.claveAcceso || c.clave_acceso || c.numeroAutorizacion || c.autorizacion) });
 
     async function traerTipo(tipo) {
         const resp = await dep.api.fetch('/comprobantes?tipo=' + tipo);
@@ -79,7 +79,7 @@ const ListadoDocumentos = (() => {
 
     function pintarTablaComun() {
         const tbody = document.getElementById('tbody-documentos'); if (!tbody) return;
-        const aviso = (txt, color = '#4a5568') => `<tr><td colspan="7" style="padding:30px;text-align:center;color:${color};">${txt}</td></tr>`;
+        const aviso = (txt, color = '#4a5568') => `<tr><td colspan="8" style="padding:30px;text-align:center;color:${color};">${txt}</td></tr>`;
         if (cargando) { tbody.innerHTML = aviso('Cargando…'); return; }
         if (error) { tbody.innerHTML = aviso('No se pudo cargar: ' + esc(error), '#f87171'); return; }
         const rows = visibles();
@@ -92,6 +92,7 @@ const ListadoDocumentos = (() => {
                 <td style="padding:10px 12px;color:#94a3b8;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(r.cliente)}">${esc(r.cliente || '-')}</td>
                 <td style="padding:10px 12px;color:#4ade80;text-align:right;font-weight:700;">${r.tipo === '06' ? '-' : '$' + r.total.toFixed(2)}</td>
                 <td style="padding:10px 12px;color:#718096;font-family:monospace;font-size:11px;white-space:nowrap;">${esc(r.docSustento || '-')}</td>
+                <td style="padding:10px 12px;white-space:nowrap;">${Ambiente.badge(r.ambiente)}</td>
                 <td style="padding:10px 12px;white-space:nowrap;">${dep.badge(r.estado)}</td>
             </tr>`).join('');
     }
@@ -115,7 +116,7 @@ const ListadoDocumentos = (() => {
     // Excel de lo que se ve (facturas con su exportador de siempre).
     function exportarComunes() {
         const rows = visibles(); if (!rows.length) return;
-        const hoja = rows.map(r => ({ 'Fecha': fmtFecha(r.fechaEmision), 'Tipo': NOMBRE_CORTO[r.tipo] || r.tipo, 'Número': r.numero, 'Cliente': r.cliente, 'Total USD': r.total, 'Documento sustento': r.docSustento, 'Estado': String(r.estado).split(':')[0] }));
+        const hoja = rows.map(r => ({ 'Fecha': fmtFecha(r.fechaEmision), 'Tipo': NOMBRE_CORTO[r.tipo] || r.tipo, 'Número': r.numero, 'Cliente': r.cliente, 'Total USD': r.total, 'Documento sustento': r.docSustento, 'Ambiente': r.ambiente === 'Prod' ? 'Producción' : r.ambiente === 'Prue' ? 'Pruebas' : '', 'Estado': String(r.estado).split(':')[0] }));
         const ws = XLSX.utils.json_to_sheet(hoja), wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Documentos SRI');
         XLSX.writeFile(wb, `documentos_sri_${dep.usuario || 'facturador'}.xlsx`);
