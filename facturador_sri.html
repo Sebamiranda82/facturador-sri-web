@@ -8,39 +8,39 @@
     <!-- TEMA ÚNICO: es el mismo archivo que usa CFB (colores, botones, pestañas, tipografías). Se cambia allá y cambia acá. -->
     <link rel="stylesheet" href="https://ferreteria.anuarsistemas.com/css/theme.css?v=3">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="iva_calculo.js?v=20261214g"></script>
-    <script src="excel_utils.js?v=20261214g"></script>
-    <script src="diagnostico_cliente.js?v=20261214g"></script>
-    <script src="api_cliente.js?v=20261214g"></script>
+    <script src="iva_calculo.js?v=20261215a"></script>
+    <script src="excel_utils.js?v=20261215a"></script>
+    <script src="diagnostico_cliente.js?v=20261215a"></script>
+    <script src="api_cliente.js?v=20261215a"></script>
     <script src="https://srifactu-production.up.railway.app/compartido/almacen_local_cliente.js"></script>
     <script src="https://srifactu-production.up.railway.app/compartido/temas_motor_cliente.js"></script>
-    <script src="temas_facturador_cliente.js?v=20261214g"></script>
-    <script src="transferencias_guardadas_cliente.js?v=20261214g"></script>
-    <script src="ui_modal.js?v=20261214g"></script>
-    <script src="sesion_ui.js?v=20261214g"></script>
-    <script src="catalogo_cliente.js?v=20261214g"></script>
-    <script src="productos_cliente.js?v=20261214g"></script>
-    <script src="barra-inferior.js?v=20261214g"></script>
+    <script src="temas_facturador_cliente.js?v=20261215a"></script>
+    <script src="transferencias_guardadas_cliente.js?v=20261215a"></script>
+    <script src="ui_modal.js?v=20261215a"></script>
+    <script src="sesion_ui.js?v=20261215a"></script>
+    <script src="catalogo_cliente.js?v=20261215a"></script>
+    <script src="productos_cliente.js?v=20261215a"></script>
+    <script src="barra-inferior.js?v=20261215a"></script>
     <script>window.AutoActualizarConfig = { url: 'version.txt', leer: r => r.text(), texto: 'Hay una versión nueva del Facturador', abajo: 'calc(var(--bi-alto,64px) + env(safe-area-inset-bottom,0px) + 16px)' };</script>
-    <script src="auto-actualizar.js?v=20261214g"></script>
-    <script src="barra_facturador_cliente.js?v=20261214g"></script>
-    <script src="lineas_factura_cliente.js?v=20261214g"></script>
-    <script src="comision_cliente.js?v=20261214g"></script>
-    <script src="concepto_cliente.js?v=20261214g"></script>
-    <script src="texto_transferencia_cliente.js?v=20261214g"></script>
-    <script src="emisor_cliente.js?v=20261214g"></script>
-    <script src="certificado_cliente.js?v=20261214g"></script>
-    <script src="datos_empresa_cliente.js?v=20261214g"></script>
-    <script src="logo_empresa_cliente.js?v=20261214g"></script>
-    <script src="comprobante_datos_cliente.js?v=20261214g"></script>
-    <script src="comprobante_pdf_cliente.js?v=20261214g"></script>
-    <script src="comprobante_ticket_cliente.js?v=20261214g"></script>
-    <script src="impresion_cliente.js?v=20261214g"></script>
-    <script src="sugerencias_cliente.js?v=20261214g"></script>
-    <script src="clientes_cliente.js?v=20261214g"></script>
-    <script src="comprobante_ui_cliente.js?v=20261214g"></script>
-    <script src="nota_credito_cliente.js?v=20261214g"></script>
-    <script src="listado_documentos_cliente.js?v=20261214g"></script>
+    <script src="auto-actualizar.js?v=20261215a"></script>
+    <script src="barra_facturador_cliente.js?v=20261215a"></script>
+    <script src="lineas_factura_cliente.js?v=20261215a"></script>
+    <script src="comision_cliente.js?v=20261215a"></script>
+    <script src="concepto_cliente.js?v=20261215a"></script>
+    <script src="texto_transferencia_cliente.js?v=20261215a"></script>
+    <script src="emisor_cliente.js?v=20261215a"></script>
+    <script src="certificado_cliente.js?v=20261215a"></script>
+    <script src="datos_empresa_cliente.js?v=20261215a"></script>
+    <script src="logo_empresa_cliente.js?v=20261215a"></script>
+    <script src="comprobante_datos_cliente.js?v=20261215a"></script>
+    <script src="comprobante_pdf_cliente.js?v=20261215a"></script>
+    <script src="comprobante_ticket_cliente.js?v=20261215a"></script>
+    <script src="impresion_cliente.js?v=20261215a"></script>
+    <script src="sugerencias_cliente.js?v=20261215a"></script>
+    <script src="clientes_cliente.js?v=20261215a"></script>
+    <script src="comprobante_ui_cliente.js?v=20261215a"></script>
+    <script src="nota_credito_cliente.js?v=20261215a"></script>
+    <script src="listado_documentos_cliente.js?v=20261215a"></script>
     <style>
         body { background: var(--bg); color: var(--text); font-family: var(--fuente-texto); margin: 0; }
         input[type=number]::-webkit-inner-spin-button,
@@ -104,13 +104,19 @@
         .btn-toggle-preview {
             margin-top: 8px; font-size: 11px; padding: 6px 12px;
         }
+
+        /* En computadora, las vistas con tablas (Listado y Facturas guardadas) usan casi todo el ancho para mostrar más columnas.
+           En celular y para la factura/clientes/servicios/empresa se mantiene el ancho angosto. */
+        @media (min-width: 1000px) {
+            body.vista-ancha .ancho-pantalla { max-width: min(1500px, 96vw) !important; }
+        }
     </style>
 </head>
 <body>
 
 <!-- HEADER -->
 <div style="background: linear-gradient(135deg,#1a1f2e 0%,#16213e 100%); border-bottom: 1px solid #2d3748; padding: 16px 24px;">
-    <div style="max-width:800px; margin:0 auto;">
+    <div class="ancho-pantalla" style="max-width:800px; margin:0 auto;">
         <div style="display:flex; align-items:center; gap:12px;">
             <div id="emisor-logo" style="font-size:26px;">📄</div>
             <div>
@@ -125,7 +131,7 @@
     </div>
 </div>
 
-<div style="max-width:800px; margin:0 auto; padding:24px 16px;">
+<div class="ancho-pantalla" style="max-width:800px; margin:0 auto; padding:24px 16px;">
 
     <!-- TABS -->
     <div id="barra-tabs" class="pestanas">
@@ -567,6 +573,7 @@ function mostrarPanel(panel) {
         if (activo && btn.scrollIntoView) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
     document.getElementById('barra-tabs').style.display = PANELES_FACTURAR.includes(panel) ? '' : 'none';
+    document.body.classList.toggle('vista-ancha', panel === 'facturas' || panel === 'borradores');
     if (panel === 'nueva' && !opXML) abrirFacturaDirecta(); // sin factura en curso: arma una nueva
     if (panel === 'facturas') ListadoDocumentos.alAbrir();
     if (panel === 'borradores') cargarBorradores();
