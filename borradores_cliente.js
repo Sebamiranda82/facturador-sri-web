@@ -14,6 +14,9 @@ const Borradores = (() => {
     const base = e => String(e || '').split(':')[0].trim().toUpperCase();
     const secDe = numero => { const n = parseInt(String(numero || '').split('-').pop(), 10); return Number.isFinite(n) ? n : null; };
 
+    // La clave de acceso (de ella sale el ambiente): la del borrador o, si no tiene, la de la factura en el historial.
+    const claveDe = (b, h) => String((b && b.clave_acceso) || (h && h.claveAcceso) || '');
+
     // borradores: [{secuencial, ...}] · historial: [{numero, estadoSri}] → { pendientes:[{b, tipo, estado}], autorizados:[b] }
     function conciliar(borradores, historial) {
         const porSec = new Map();
@@ -23,9 +26,9 @@ const Borradores = (() => {
             const h = porSec.get(Number(b.secuencial));
             const est = h ? base(h.estadoSri) : '';
             if (est === 'AUTORIZADO') autorizados.push(b);
-            else if (est === 'RECIBIDA_PENDIENTE' || est === 'PENDIENTE_ENVIO') pendientes.push({ b, tipo: 'enproceso', estado: h.estadoSri });
-            else if (h) pendientes.push({ b, tipo: 'corregir', estado: h.estadoSri });
-            else pendientes.push({ b, tipo: 'sinenviar', estado: '' });
+            else if (est === 'RECIBIDA_PENDIENTE' || est === 'PENDIENTE_ENVIO') pendientes.push({ b, tipo: 'enproceso', estado: h.estadoSri, clave: claveDe(b, h) });
+            else if (h) pendientes.push({ b, tipo: 'corregir', estado: h.estadoSri, clave: claveDe(b, h) });
+            else pendientes.push({ b, tipo: 'sinenviar', estado: '', clave: claveDe(b, null) });
         });
         return { pendientes, autorizados };
     }

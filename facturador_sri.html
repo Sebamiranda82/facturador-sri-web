@@ -8,41 +8,41 @@
     <!-- TEMA ÚNICO: es el mismo archivo que usa CFB (colores, botones, pestañas, tipografías). Se cambia allá y cambia acá. -->
     <link rel="stylesheet" href="https://ferreteria.anuarsistemas.com/css/theme.css?v=3">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="iva_calculo.js?v=20261215d"></script>
-    <script src="excel_utils.js?v=20261215d"></script>
-    <script src="diagnostico_cliente.js?v=20261215d"></script>
-    <script src="api_cliente.js?v=20261215d"></script>
+    <script src="iva_calculo.js?v=20261215e"></script>
+    <script src="excel_utils.js?v=20261215e"></script>
+    <script src="diagnostico_cliente.js?v=20261215e"></script>
+    <script src="api_cliente.js?v=20261215e"></script>
     <script src="https://srifactu-production.up.railway.app/compartido/almacen_local_cliente.js"></script>
     <script src="https://srifactu-production.up.railway.app/compartido/temas_motor_cliente.js"></script>
-    <script src="temas_facturador_cliente.js?v=20261215d"></script>
-    <script src="transferencias_guardadas_cliente.js?v=20261215d"></script>
-    <script src="ui_modal.js?v=20261215d"></script>
-    <script src="sesion_ui.js?v=20261215d"></script>
-    <script src="catalogo_cliente.js?v=20261215d"></script>
-    <script src="productos_cliente.js?v=20261215d"></script>
-    <script src="barra-inferior.js?v=20261215d"></script>
+    <script src="temas_facturador_cliente.js?v=20261215e"></script>
+    <script src="transferencias_guardadas_cliente.js?v=20261215e"></script>
+    <script src="ui_modal.js?v=20261215e"></script>
+    <script src="sesion_ui.js?v=20261215e"></script>
+    <script src="catalogo_cliente.js?v=20261215e"></script>
+    <script src="productos_cliente.js?v=20261215e"></script>
+    <script src="barra-inferior.js?v=20261215e"></script>
     <script>window.AutoActualizarConfig = { url: 'version.txt', leer: r => r.text(), texto: 'Hay una versión nueva del Facturador', abajo: 'calc(var(--bi-alto,64px) + env(safe-area-inset-bottom,0px) + 16px)' };</script>
-    <script src="auto-actualizar.js?v=20261215d"></script>
-    <script src="barra_facturador_cliente.js?v=20261215d"></script>
-    <script src="lineas_factura_cliente.js?v=20261215d"></script>
-    <script src="comision_cliente.js?v=20261215d"></script>
-    <script src="concepto_cliente.js?v=20261215d"></script>
-    <script src="texto_transferencia_cliente.js?v=20261215d"></script>
-    <script src="emisor_cliente.js?v=20261215d"></script>
-    <script src="certificado_cliente.js?v=20261215d"></script>
-    <script src="datos_empresa_cliente.js?v=20261215d"></script>
-    <script src="logo_empresa_cliente.js?v=20261215d"></script>
-    <script src="comprobante_datos_cliente.js?v=20261215d"></script>
-    <script src="comprobante_pdf_cliente.js?v=20261215d"></script>
-    <script src="comprobante_ticket_cliente.js?v=20261215d"></script>
-    <script src="impresion_cliente.js?v=20261215d"></script>
-    <script src="sugerencias_cliente.js?v=20261215d"></script>
-    <script src="clientes_cliente.js?v=20261215d"></script>
-    <script src="comprobante_ui_cliente.js?v=20261215d"></script>
-    <script src="nota_credito_cliente.js?v=20261215d"></script>
-    <script src="borradores_cliente.js?v=20261215d"></script>
-    <script src="ambiente_cliente.js?v=20261215d"></script>
-    <script src="listado_documentos_cliente.js?v=20261215d"></script>
+    <script src="auto-actualizar.js?v=20261215e"></script>
+    <script src="barra_facturador_cliente.js?v=20261215e"></script>
+    <script src="lineas_factura_cliente.js?v=20261215e"></script>
+    <script src="comision_cliente.js?v=20261215e"></script>
+    <script src="concepto_cliente.js?v=20261215e"></script>
+    <script src="texto_transferencia_cliente.js?v=20261215e"></script>
+    <script src="emisor_cliente.js?v=20261215e"></script>
+    <script src="certificado_cliente.js?v=20261215e"></script>
+    <script src="datos_empresa_cliente.js?v=20261215e"></script>
+    <script src="logo_empresa_cliente.js?v=20261215e"></script>
+    <script src="comprobante_datos_cliente.js?v=20261215e"></script>
+    <script src="comprobante_pdf_cliente.js?v=20261215e"></script>
+    <script src="comprobante_ticket_cliente.js?v=20261215e"></script>
+    <script src="impresion_cliente.js?v=20261215e"></script>
+    <script src="sugerencias_cliente.js?v=20261215e"></script>
+    <script src="clientes_cliente.js?v=20261215e"></script>
+    <script src="comprobante_ui_cliente.js?v=20261215e"></script>
+    <script src="nota_credito_cliente.js?v=20261215e"></script>
+    <script src="borradores_cliente.js?v=20261215e"></script>
+    <script src="ambiente_cliente.js?v=20261215e"></script>
+    <script src="listado_documentos_cliente.js?v=20261215e"></script>
     <style>
         body { background: var(--bg); color: var(--text); font-family: var(--fuente-texto); margin: 0; }
         input[type=number]::-webkit-inner-spin-button,
@@ -422,12 +422,13 @@
                         <th style="padding:10px 12px; border-bottom:1px solid #2d3748; white-space:nowrap;">Cliente</th>
                         <th style="padding:10px 12px; border-bottom:1px solid #2d3748; white-space:nowrap; text-align:right;">Monto</th>
                         <th style="padding:10px 12px; border-bottom:1px solid #2d3748; white-space:nowrap;">Última edición</th>
+                        <th style="padding:10px 12px; border-bottom:1px solid #2d3748; white-space:nowrap;">Ambiente</th>
                         <th style="padding:10px 12px; border-bottom:1px solid #2d3748; white-space:nowrap;">Estado</th>
                         <th style="padding:10px 12px; border-bottom:1px solid #2d3748; white-space:nowrap;"></th>
                     </tr>
                 </thead>
                 <tbody id="tbody-borradores">
-                    <tr><td colspan="6" style="padding:30px; text-align:center; color:#4a5568;">No hay facturas pendientes de autorizar</td></tr>
+                    <tr><td colspan="7" style="padding:30px; text-align:center; color:#4a5568;">No hay facturas pendientes de autorizar</td></tr>
                 </tbody>
             </table>
         </div>
@@ -706,7 +707,7 @@ async function descartarBorrador(secuencial) {
 
 async function cargarBorradores() {
     const tbody = document.getElementById('tbody-borradores');
-    const aviso = (txt, color = '#4a5568') => `<tr><td colspan="6" style="padding:30px;text-align:center;color:${color};">${txt}</td></tr>`;
+    const aviso = (txt, color = '#4a5568') => `<tr><td colspan="7" style="padding:30px;text-align:center;color:${color};">${txt}</td></tr>`;
     tbody.innerHTML = aviso('Cargando…');
     try {
         const [rb, rh] = await Promise.all([Api.fetch('/facturas-borrador'), Api.fetch('/facturas-historial')]);
@@ -714,13 +715,13 @@ async function cargarBorradores() {
         if (!db.ok) throw new Error(db.error || 'Error desconocido');
         // Se compara cada borrador con el historial real (ver borradores_cliente.js). Si el historial no se pudo leer,
         // no se borra nada: solo se muestra lo guardado.
-        const historial = dh.ok ? dh.facturas.map(f => ({ numero: f.numero_factura_sri, estadoSri: f.estado_sri || '' })) : null;
+        const historial = dh.ok ? dh.facturas.map(f => ({ numero: f.numero_factura_sri, estadoSri: f.estado_sri || '', claveAcceso: f.clave_acceso || f.numero_autorizacion || '' })) : null;
         const { pendientes, autorizados } = Borradores.conciliar(db.borradores, historial || []);
         if (historial) autorizados.forEach(b => eliminarBorradorActual(b.secuencial));   // ya autorizadas: el borrador sobra
         _borradoresCache = pendientes.map(p => p.b);
         if (!pendientes.length) { tbody.innerHTML = aviso('No hay facturas pendientes de autorizar ✅'); return; }
         const hoy = hoyEcuador();
-        tbody.innerHTML = pendientes.map(({ b, tipo, estado }, i) => {
+        tbody.innerHTML = pendientes.map(({ b, tipo, estado, clave }, i) => {
             const clic = tipo !== 'enproceso';
             const etiqueta = tipo === 'sinenviar' ? badgeEstado('PENDIENTE_ENVIO').replace('Por enviar', 'Sin enviar') : badgeEstado(estado);
             const accion = tipo === 'enproceso' ? 'El sistema la está enviando…' : (tipo === 'corregir' ? 'Tocar para corregir →' : 'Tocar para continuar →');
@@ -732,6 +733,7 @@ async function cargarBorradores() {
                 <td style="padding:10px 12px;color:#94a3b8;">${b.nombre || '-'}</td>
                 <td style="padding:10px 12px;color:#4ade80;text-align:right;font-weight:700;">$${parseFloat(b.monto||0).toFixed(2)}</td>
                 <td style="padding:10px 12px;color:#718096;font-size:11px;white-space:nowrap;">${new Date(b.actualizado_en).toLocaleString('es-EC',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}${otroDia}</td>
+                <td style="padding:10px 12px;">${Ambiente.badge(Ambiente.normalizar(b.ambiente, clave))}</td>
                 <td style="padding:10px 12px;">${etiqueta}${motivo ? `<div style="color:#f87171;font-size:10px;margin-top:3px;max-width:260px;white-space:normal;">${motivo}</div>` : ''}</td>
                 <td style="padding:10px 12px;color:#4a5568; font-size:11px;white-space:nowrap;">${accion}${tipo !== 'enproceso' ? ` <button onclick="event.stopPropagation();descartarBorrador(${b.secuencial})" style="margin-left:10px;background:transparent;border:1px solid #4a5568;color:#94a3b8;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">Descartar</button>` : ''}</td>
             </tr>`;
